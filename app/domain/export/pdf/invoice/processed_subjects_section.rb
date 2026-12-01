@@ -35,8 +35,12 @@ module Export::Pdf::Invoice
       end
       move_down(10)
 
+      render_invoiced_period if period_start_on
+    end
+
+    def render_invoiced_period
       font_size(10) do
-        text t(:invoiced_period, start_on: I18n.l(period.begin), end_on: I18n.l(period.end))
+        text t(:invoiced_period, start_on: I18n.l(period_start_on), end_on: I18n.l(period_end_on))
       end
       move_down(5)
     end
@@ -94,13 +98,14 @@ module Export::Pdf::Invoice
         .transform_values(&:flatten)
     end
 
-    def period
-      @period ||= period_start_on..period_end_on
+    def processed_items
+      @processed_items ||= invoice.invoice_items
+        .select { |item| processed_subject_infos.values.flatten.include?(item.id) }
     end
 
-    def period_start_on = invoice.invoice_items.first.period_start_on
+    def period_start_on = processed_items.filter_map(&:period_start_on).min
 
-    def period_end_on = invoice.invoice_items.first.period_end_on
+    def period_end_on = processed_items.filter_map(&:period_end_on).max
 
     def t(key, options = {})
       I18n.t(key, **options.merge(scope: self.class.to_s.underscore))
