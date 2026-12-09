@@ -1717,9 +1717,22 @@ de:
       confirm_delete: Wollen Sie diese Beitragsart wirklich archivieren? Sie kann danach nicht mehr neu auf Rollen zugewiesen werden.
     form:
       caption_resricted: Beitragsart und alle davon abgeleiteten Beitragsarten dürfen nur durch speziell berechtigte Personen vergeben werden
+  dependent_role_cascades:
+    modal:
+      title: Abhängige Rollen anpassen
+      intro: Durch diese Änderung sind die folgenden abhängigen Rollen nicht mehr durch eine vorausgesetzte Rolle abgedeckt. Sie werden gekürzt oder gelöscht.
+      previous_period: Bisher
+      new_period: Neu
+      deleted: wird gelöscht
+      confirm: Änderung bestätigen
   role_lists:
     membership_destroy_period_expired: Die Mitgliedschaft von %{person} kann nur innerhalb von %{days} Tagen nach dem Erfassen gelöscht werden.
     membership_move_period_expired: Die Mitgliedschaft von %{person} kann nur innerhalb von %{days} Tagen nach dem Erfassen verschoben werden.
+  roles:
+    destroy:
+      dependent_role_cascade_info_html: "%{model} wird gelöscht."
+    update:
+      dependent_role_cascade_info_html: "%{model} wird geändert."
   role:
     fee_kind_change_link: Beitragsart ändern
     fee_kind_changes:
