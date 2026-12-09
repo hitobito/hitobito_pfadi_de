@@ -32,3 +32,4 @@ coverage
 # auto-generated
 db/schema.rb
 db/schema.rb.diff
+.ruby-version
