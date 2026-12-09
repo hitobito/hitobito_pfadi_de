@@ -1,0 +1,51 @@
+{
+  "ignored_warnings": [
+    {
+      "warning_type": "SQL Injection",
+      "warning_code": 0,
+      "fingerprint": "530d9d4c8e80e8ca23592fdb7daa8adcb7738990e3aec0037f394bd435634a5a",
+      "check_name": "SQL",
+      "message": "Possible SQL injection",
+      "file": "app/models/fee_kind.rb",
+      "line": 116,
+      "link": "https://brakemanscanner.org/docs/warning_types/sql_injection/",
+      "code": "joins(\"INNER JOIN fee_rates ON #{fee_kinds_table_name}.id=fee_rates.fee_kind_id\")",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "FeeKind",
+        "method": "self.joins_applicable_fee_rate"
+      },
+      "user_input": "fee_kinds_table_name",
+      "confidence": "Medium",
+      "cwe_id": [
+        89
+      ],
+      "note": "Only a fixed table name is interpolated, no request input."
+    },
+    {
+      "warning_type": "SQL Injection",
+      "warning_code": 0,
+      "fingerprint": "dd1de2c90738ba2fbe5598ad2dbd29d4052f6a856b63ac6ddfab3096c71e00c8",
+      "check_name": "SQL",
+      "message": "Possible SQL injection",
+      "file": "app/domain/people/fee_rates_query.rb",
+      "line": 66,
+      "link": "https://brakemanscanner.org/docs/warning_types/sql_injection/",
+      "code": "Group.joins(\"INNER JOIN groups ancestor ON #{ancestor_join_condition}\")",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "People::FeeRatesQuery",
+        "method": "ancestor_group_join"
+      },
+      "user_input": "ancestor_join_condition",
+      "confidence": "Weak",
+      "cwe_id": [
+        89
+      ],
+      "note": "Only one of two fixed join conditions is interpolated, no request input."
+    }
+  ],
+  "brakeman_version": "8.1.1"
+}
