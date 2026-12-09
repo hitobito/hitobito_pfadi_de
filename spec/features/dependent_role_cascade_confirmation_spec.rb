@@ -104,6 +104,55 @@ describe "Dependent role cascade confirmation", js: true do
     end
   end
 
+  describe "bulk role actions in the people list" do
+    before do
+      visit group_people_path(group)
+      find("input[name='ids[]'][value='#{person.id}']").click
+      expect(page).to have_content("1 ausgewählt")
+      click_link("Rollen")
+    end
+
+    it "ends the dependent role after confirming the removal" do
+      click_link("Rollen entfernen")
+      expect(page).to have_content("Welche Rollen sollen gelöscht werden?")
+      click_button("Entfernen")
+
+      expect_confirmation_of_dependent_ending_on(Date.yesterday)
+
+      click_button "Änderung bestätigen"
+
+      expect(page).to have_content("Eine Rolle wurde entfernt")
+      expect(person.roles.where(id: membership.id)).to be_empty
+      expect(dependent.reload.end_on).to eq Date.yesterday
+    end
+
+    it "keeps the selection when cancelled" do
+      click_link("Rollen entfernen")
+      click_button("Entfernen")
+
+      cancel_confirmation
+
+      expect(page).to have_content("1 ausgewählt")
+      expect(find("input[name='ids[]'][value='#{person.id}']")).to be_checked
+      expect(membership.reload.end_on).to be_nil
+    end
+
+    it "ends the dependent role after confirming the move" do
+      click_link("Rollen verschieben")
+      select("Zweitmitgliedschaft", from: "role_type")
+      click_button("Weiter")
+      click_button("Rollen verschieben")
+
+      expect_confirmation_of_dependent_ending_on(Date.yesterday)
+
+      click_button "Änderung bestätigen"
+
+      expect(page).to have_content("Eine Rolle wurde verschoben")
+      expect(person.roles.map(&:type)).to include(Group::Mitglieder::Zweitmitgliedschaft.sti_name)
+      expect(dependent.reload.end_on).to eq Date.yesterday
+    end
+  end
+
   describe "deleting a membership without dependent roles" do
     let(:other_person) { Fabricate(:person, first_name: "Olivia", last_name: "Ohne", nickname: "") }
     let!(:other_membership) do

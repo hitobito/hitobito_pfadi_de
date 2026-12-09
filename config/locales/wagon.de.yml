@@ -1728,6 +1728,10 @@ de:
   role_lists:
     membership_destroy_period_expired: Die Mitgliedschaft von %{person} kann nur innerhalb von %{days} Tagen nach dem Erfassen gelöscht werden.
     membership_move_period_expired: Die Mitgliedschaft von %{person} kann nur innerhalb von %{days} Tagen nach dem Erfassen verschoben werden.
+    destroy:
+      dependent_role_cascade_info_html: Die ausgewählten Rollen werden entfernt.
+    update:
+      dependent_role_cascade_info_html: Die ausgewählten Rollen werden verschoben.
   roles:
     destroy:
       dependent_role_cascade_info_html: "%{model} wird gelöscht."
