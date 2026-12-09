@@ -65,6 +65,7 @@ module HitobitoPfadiDe
       PeopleController.prepend PfadiDe::PeopleController
       RolesController.prepend PfadiDe::RolesController
       Role::List.prepend PfadiDe::Role::List
+      Roles::TypeChange.prepend PfadiDe::Roles::TypeChange
       PeriodInvoiceTemplatesController.prepend PfadiDe::PeriodInvoiceTemplatesController
 
       Person::HistoryController.prepend PfadiDe::Person::HistoryController
