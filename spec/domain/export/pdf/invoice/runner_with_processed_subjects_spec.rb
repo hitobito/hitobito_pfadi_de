@@ -88,6 +88,19 @@ describe Export::Pdf::Invoice::RunnerWithProcessedSubjects do
       )
     end
 
+    context "without a period start date on the invoice item" do
+      before do
+        item = invoice.invoice_items.first
+        item.update_column(:dynamic_cost_parameters,
+          item.dynamic_cost_parameters.except(:period_start_on))
+      end
+
+      it "renders the subjects table without the invoiced period" do
+        expect(text_with_position.flatten).not_to include(a_string_starting_with("Abrechnungsperiode"))
+        expect(text_with_position).to include [153, 730, "A Leader"]
+      end
+    end
+
     context "batch with an invoice the section does not apply to" do
       let(:non_qualifying_invoice) { Fabricate(:invoice, group:, recipient_type: Person.sti_name) }
       let(:pdf) do
