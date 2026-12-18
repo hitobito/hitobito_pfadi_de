@@ -1519,7 +1519,7 @@ de_DE:
         entry_date: Eintrittsdatum
         exit_date: Austrittsdatum
         genders:
-          _nil: nicht angegeben (nur bei Nicht-Mitgliedern)
+          _nil: nicht angegeben
           d: divers
           n: keine Angabe
         iban: IBAN
