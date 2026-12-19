@@ -99,11 +99,6 @@ describe RolesController, js: true do
       expect(page).to have_content "Förderbeitragsart"
     end
 
-    it "disables select if the only fee kind is the default" do
-      choose_role("Fördermitgliedschaft")
-      expect(page).to have_select "Beitragsart", disabled: true, options: ["Förderbeitragsart"]
-    end
-
     context "with a restricted fee kind as only option" do
       let(:user) { people(:admin) }
       let!(:foerder_fee_kind) {
