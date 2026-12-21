@@ -62,6 +62,8 @@ people:
       enabled: true
   blocklist:
     enabled: true
+  edit_roles_in_history:
+    enabled: false
 
 role:
   # Days after created_at to change group, type or start_on
