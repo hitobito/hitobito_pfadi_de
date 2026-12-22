@@ -27,10 +27,10 @@ describe PfadiDe::RecalculateLastEntryDatesJob do
 
     it "updates the date with the calculated value" do
       allow_any_instance_of(PfadiDe::LatestMembershipCalculator).to receive(:entry_date)
-        .and_return(Date.new(42, 1, 1))
+        .and_return(Date.new(2042, 1, 1))
       described_class.new.perform
 
-      expect(person1.reload.last_entry_date_with_fee_kind).to eq(Date.new(42, 1, 1))
+      expect(person1.reload.last_entry_date_with_fee_kind).to eq(Date.new(2042, 1, 1))
     end
 
     it "resets the flag after calculation" do
@@ -40,7 +40,7 @@ describe PfadiDe::RecalculateLastEntryDatesJob do
     end
 
     it "handles nil result from calculator" do
-      person1.update_column(:last_entry_date_with_fee_kind, Date.new(42, 1, 1))
+      person1.update_column(:last_entry_date_with_fee_kind, Date.new(2042, 1, 1))
       allow_any_instance_of(PfadiDe::LatestMembershipCalculator).to receive(:entry_date).and_return(nil)
       described_class.new.perform
 
