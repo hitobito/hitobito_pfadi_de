@@ -30,22 +30,23 @@ module PfadiDe
     end
 
     # Submits via Turbo, so the confirmation of dependent role changes opens as modal.
-    def link_action_end_or_destroy(role)
+    def link_action_role_end_or_destroy(role, options = {})
       return super if role.class.provided_prerequisite_categories.empty?
 
+      path = group_role_path(role.group, role, options)
       if role.ends_on_destroy?
-        turbo_delete_role_link(role, icon(:"circle-stop", filled: true),
+        turbo_delete_role_link(path, icon(:"circle-stop", filled: true),
           t("roles.end.title"), t("roles.end.confirm"))
       else
-        turbo_delete_role_link(role, icon(:"trash-alt", filled: false),
+        turbo_delete_role_link(path, icon(:"trash-alt", filled: false),
           ti(:"link.delete"), ti(:confirm_delete))
       end
     end
 
     private
 
-    def turbo_delete_role_link(role, label, title, confirm)
-      link_to(label, group_role_path(role.group, role),
+    def turbo_delete_role_link(path, label, title, confirm)
+      link_to(label, path,
         class: "action", title:, alt: title,
         data: {turbo_method: :delete, turbo_confirm: confirm})
     end
