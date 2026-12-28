@@ -15,6 +15,8 @@
 * Der "Nachrichten"-Tab auf Personenprofilen ist nur noch für die Person selbst und für Admins sichtbar (hitobito_pfadi_de#70)
 * Mitgliedschaften können nur eingeschränkt rückwirkend geändert werden, ausser von Admins. (hitobito_pfadi_de#49)
 * Rollen können eine Mitgliedschaft voraussetzen. Wird die Mitgliedschaft beendet oder gekürzt, werden die abhängigen Rollen nach einer Bestätigung entsprechend gekürzt oder gelöscht (hitobito_dpsg#27)
+* In der Bundesgeschäftsstelle gibt es neu die Rolle Abteilungsleitung (hitobito_dpsg#41)
+* Wer rechtebeschränkte Beitragsarten zuweisen darf, kann die Beitragsart einer bestehenden Mitgliedschaft auch ohne Schreibrecht auf die Rolle ändern (hitobito_dpsg#37)
 
 ## Version 2.9
 

@@ -13,11 +13,11 @@ class Role::FeeKindChangesController < ApplicationController
   before_action :load_group # needed for sheets
 
   def new
-    authorize!(:update, role)
+    authorize_fee_kind_change!
   end
 
   def create
-    authorize!(:update, role)
+    authorize_fee_kind_change!
     if fee_kind_change.valid? && membership_restrictions_respected?
       authorize!(:assign_restricted_fee_kinds, role) if fee_kind_change.to_restricted?
       save_and_redirect
@@ -27,6 +27,11 @@ class Role::FeeKindChangesController < ApplicationController
   end
 
   private
+
+  def authorize_fee_kind_change!
+    may_assign_restricted = can?(:assign_restricted_fee_kinds, role)
+    authorize!(may_assign_restricted ? :assign_restricted_fee_kinds : :update, role)
+  end
 
   def save_and_redirect
     fee_kind_change.save!

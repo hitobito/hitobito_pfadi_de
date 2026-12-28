@@ -90,6 +90,49 @@ describe Role::FeeKindChangesController do
       end.to raise_error(CanCan::AccessDenied)
     end
 
+    context "with assign_restricted_fee_kinds but without write permission" do
+      let(:landesvorstand) { groups(:landesvorstand_bw) }
+      let(:schatzmeister) do
+        Fabricate(Group::Landesvorstand::Landesschatzmeister.sti_name, group: landesvorstand).person
+      end
+
+      before do
+        youth_kind.root.update_columns(restricted: true)
+        sign_in(schatzmeister)
+      end
+
+      it "changes to restricted fee kind below own layer" do
+        expect(Ability.new(schatzmeister)).not_to be_able_to(:update, role)
+
+        post :create, params: {role_id: role.id, role_fee_kind_change: model_params}
+
+        expect(response).to redirect_to(group_person_path(role.group, role.person))
+        expect(Role.where(person:, type: role.type).last.fee_kind).to eq youth_kind
+      end
+
+      context "in another Landesverband" do
+        let(:landesvorstand) do
+          Fabricate(Group::Landesverband.sti_name, parent: groups(:root))
+            .children.find_by!(type: Group::Landesvorstand.sti_name)
+        end
+
+        it "raises" do
+          expect do
+            post :create, params: {role_id: role.id, role_fee_kind_change: model_params}
+          end.to raise_error(CanCan::AccessDenied)
+        end
+      end
+    end
+
+    it "raises with read permission only" do
+      sign_in(Fabricate(Group::Landesvorstand::Landesvorsitz.sti_name,
+        group: groups(:landesvorstand_bw)).person)
+
+      expect do
+        post :create, params: {role_id: role.id, role_fee_kind_change: model_params}
+      end.to raise_error(CanCan::AccessDenied)
+    end
+
     context "retroactively" do
       let(:today) { Date.new(2026, 4, 30) }
 
