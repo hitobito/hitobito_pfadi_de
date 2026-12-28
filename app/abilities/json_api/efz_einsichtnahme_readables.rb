@@ -7,9 +7,8 @@
 
 class JsonApi::EfzEinsichtnahmeReadables
   include CanCan::Ability
-  include JsonApi::FullReadablePeople
 
   def initialize(user)
-    can :read, EfzEinsichtnahme, person: full_readable_people(user)
+    can :read, EfzEinsichtnahme, person: People::EfzReadables.new(user).with_history
   end
 end

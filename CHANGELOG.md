@@ -15,6 +15,7 @@
 * Der "Nachrichten"-Tab auf Personenprofilen ist nur noch für die Person selbst und für Admins sichtbar (hitobito_pfadi_de#70)
 * Mitgliedschaften können nur eingeschränkt rückwirkend geändert werden, ausser von Admins. (hitobito_pfadi_de#49)
 * Rollen können eine Mitgliedschaft voraussetzen. Wird die Mitgliedschaft beendet oder gekürzt, werden die abhängigen Rollen nach einer Bestätigung entsprechend gekürzt oder gelöscht (hitobito_dpsg#27)
+* Alle eFZ-Einsichtnahmen mit einsehender Person sind nur noch mit der neuen Berechtigung `read_efz_history` sowie für die Person selbst sichtbar. Ist `efz.latest_requires_permission` aktiviert, braucht es auch für Ausstellungs- und Einsichtsdatum des aktuellen eFZ eine eigene Berechtigung (`read_latest_efz`), sonst reichen dafür die allgemeinen Leserechte. Ob Verwaltende die eFZ-Angaben der von ihnen verwalteten Personen sehen, regelt `efz.managers_have_access` (hitobito_dpsg#38)
 
 ## Version 2.9
 

@@ -23,6 +23,7 @@ module PfadiDe::PersonDecorator
   def latest_efz_einsicht_on
     einsichtnahme = efz_einsichtnahmen.order(:issued_on, :created_at).last
     return nil unless einsichtnahme
+    return h.l(einsichtnahme.einsicht_on) unless h.can?(:read, einsichtnahme)
 
     modification_info(einsichtnahme.einsicht_on, einsichtnahme.einsichtnehmer, format: :default)
   end

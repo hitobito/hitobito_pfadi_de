@@ -63,6 +63,14 @@ people:
   blocklist:
     enabled: true
 
+efz:
+  # General read permissions include the dates of the latest eFZ. If enabled, they are only visible
+  # with :read_latest_efz. The entire history always requires :read_efz_history.
+  latest_requires_permission:
+    enabled: false
+  # Whether managers see the eFZ data of the people they manage and submit documents for them
+  managers_have_access: true
+
 role:
   # Days after created_at to change group, type or start_on
   change_membership_max_days: 32

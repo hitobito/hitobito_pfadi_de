@@ -27,6 +27,7 @@ module HitobitoPfadiDe
 
       # :layer_and_below_efz may manage the SGB VIII eFZ qualifications of people
       Role::Permissions << :layer_and_below_efz << :delete_efz << :assign_restricted_fee_kinds
+      Role::Permissions << :read_latest_efz << :read_efz_history
 
       # additional event/course roles
       [Event, Event::Course].each do |event_type|
@@ -51,6 +52,7 @@ module HitobitoPfadiDe
       ServiceTokenAbility.include PfadiDe::ServiceTokenAbility
       GroupAbility.prepend PfadiDe::GroupAbility
       PersonAbility.prepend PfadiDe::PersonAbility
+      PersonAbility.prepend PfadiDe::PersonEfzAbility
       RoleAbility.prepend PfadiDe::RoleAbility
       EventAbility.prepend PfadiDe::EventAbility
       VariousAbility.include PfadiDe::VariousAbility
@@ -60,6 +62,7 @@ module HitobitoPfadiDe
       TokenAbility.prepend PfadiDe::ApiScopeAbility
       TokenAbility.prepend PfadiDe::TokenAbility
       DoorkeeperTokenAbility.prepend PfadiDe::ApiScopeAbility
+      AbilityDsl::UserContext.include PfadiDe::AbilityDsl::UserContext
 
       GroupsController.prepend PfadiDe::GroupsController
       PeopleController.prepend PfadiDe::PeopleController
@@ -102,6 +105,8 @@ module HitobitoPfadiDe
 
       AbilityDsl::UserContext::GROUP_PERMISSIONS << :layer_and_below_efz
       AbilityDsl::UserContext::LAYER_PERMISSIONS << :layer_and_below_efz
+      AbilityDsl::UserContext::GROUP_PERMISSIONS << :read_latest_efz << :read_efz_history
+      AbilityDsl::UserContext::LAYER_PERMISSIONS << :read_latest_efz << :read_efz_history
       AbilityDsl::UserContext::GROUP_PERMISSIONS << :assign_restricted_fee_kinds
       AbilityDsl::UserContext::LAYER_PERMISSIONS << :assign_restricted_fee_kinds
 

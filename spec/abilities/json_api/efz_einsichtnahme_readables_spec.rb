@@ -13,15 +13,23 @@ describe JsonApi::EfzEinsichtnahmeReadables do
 
   subject { JsonApi::EfzEinsichtnahmeReadables.new(user) }
 
-  context "when having full read permission on person" do
-    let(:user) { people(:admin) }
+  context "with read_efz_history in the layer of the person" do
+    let(:user) do
+      Fabricate(Group::Stamm::ErfassungFuehrungszeugnis.sti_name, group: groups(:adler)).person
+    end
 
     it { is_expected.to be_able_to(:read, efz) }
   end
 
-  context "when missing full read permission on person" do
-    let(:user) { Fabricate(:person) }
+  context "with full read permission on person only" do
+    let(:user) { people(:stammesverwaltung) }
 
     it { is_expected.not_to be_able_to(:read, efz) }
+  end
+
+  context "for the person herself" do
+    let(:user) { member }
+
+    it { is_expected.to be_able_to(:read, efz) }
   end
 end
