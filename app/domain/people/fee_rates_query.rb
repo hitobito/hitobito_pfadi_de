@@ -62,18 +62,27 @@ class People::FeeRatesQuery
       .where(target_fee_kind: {layer_id: target_layer_id})
   end
 
+  # The groups below the ancestors are looked up first. OFFSET 0 prevents PostgreSQL from comparing
+  # every role with all groups of the organization instead.
   def ancestor_group_join
-    Group.joins("INNER JOIN groups ancestor ON #{ancestor_join_condition}")
+    ancestors = nested_groups
       .where(ancestor: {id: ancestor_groups})
+      .select("ancestor.id, member_group.id AS member_group_id")
+      .offset(0)
+
+    Group.joins("INNER JOIN (#{ancestors.to_sql}) ancestor " \
+      "ON ancestor.member_group_id = groups.id")
   end
 
   # If layer_local is set, consider only roles in this layer.
   # If it is not set, also consider roles in sub-layers.
-  def ancestor_join_condition
+  def nested_groups
+    groups = Group.unscoped.from("groups ancestor, groups member_group")
+
     if layer_local
-      "ancestor.id = groups.layer_group_id"
+      groups.where("ancestor.id = member_group.layer_group_id")
     else
-      "ancestor.lft <= groups.lft AND ancestor.rgt > groups.lft"
+      groups.where("ancestor.lft <= member_group.lft AND ancestor.rgt > member_group.lft")
     end
   end
 end
