@@ -40,9 +40,16 @@ class Group::Bundesgeschaeftsstelle < ::Group
     self.sgbviii_required = true
   end
 
+  class Abteilungsleitung < ::Role
+    self.permissions = [:contact_data]
+    self.two_factor_authentication_enforced = true
+    self.sgbviii_required = true
+  end
+
   roles Bundesgeschaeftsfuehrung,
     MitgliederverwaltungBund,
     HauptamtlichSachbearbeitung,
     HauptamtlichReferent,
-    Hauptamtlich
+    Hauptamtlich,
+    Abteilungsleitung
 end
