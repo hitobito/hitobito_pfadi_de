@@ -10,5 +10,7 @@ module PfadiDe::InvoiceConfig
 
   included do
     self.payment_slips = %w[no_ps]
+
+    attribute :currency, default: -> { Settings.currency.unit }
   end
 end

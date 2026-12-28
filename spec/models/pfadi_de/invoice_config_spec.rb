@@ -15,4 +15,8 @@ describe InvoiceConfig do
   it "defaults new records to no payment slip" do
     expect(InvoiceConfig.new.payment_slip).to eq("no_ps")
   end
+
+  it "uses the currency of the settings for new layers" do
+    expect(InvoiceConfig.new.currency).to eq "EUR"
+  end
 end
