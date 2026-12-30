@@ -76,4 +76,7 @@ membership_fees:
     enabled: false
   only_active_people:
     enabled: false
+  # The permission assign_restricted_fee_kinds suffices to change the fee kind of a membership
+  change_without_write_permission:
+    enabled: false
   tentative_membership_duration_months: 0

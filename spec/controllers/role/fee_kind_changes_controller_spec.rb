@@ -21,6 +21,11 @@ describe Role::FeeKindChangesController do
 
   before { sign_in(people(:admin)) }
 
+  def enable_change_without_write_permission
+    allow(Settings.membership_fees.change_without_write_permission)
+      .to receive(:enabled).and_return(true)
+  end
+
   describe "GET#new" do
     it "raises if not authorized" do
       sign_in(Fabricate(:person))
@@ -55,6 +60,7 @@ describe Role::FeeKindChangesController do
       render_views
 
       before do
+        enable_change_without_write_permission
         youth_kind.root.update_columns(restricted: true)
         sign_in(Fabricate(Group::Landesvorstand::Landesschatzmeister.sti_name,
           group: groups(:landesvorstand_bw)).person)
@@ -64,6 +70,15 @@ describe Role::FeeKindChangesController do
         get :new, params: {role_id: role.id}
         expect(response).to be_successful
         expect(dom).to have_select "Beitragsart", options: ["BaWü Kind", "BaWü Jugend"]
+      end
+
+      it "raises without read permission on the person" do
+        office = Fabricate(Group::Bundesgeschaeftsstelle.sti_name, parent: groups(:root))
+        sign_in(Fabricate(Group::Bundesgeschaeftsstelle::Hauptamtlich.sti_name, group: office).person)
+
+        expect do
+          get :new, params: {role_id: role.id}
+        end.to raise_error(CanCan::AccessDenied)
       end
     end
   end
@@ -114,6 +129,7 @@ describe Role::FeeKindChangesController do
       let(:restricted) { true }
 
       before do
+        enable_change_without_write_permission
         youth_kind.root.update_columns(restricted:)
         sign_in(schatzmeister)
       end
@@ -136,6 +152,23 @@ describe Role::FeeKindChangesController do
           expect(response).to redirect_to(group_person_path(role.group, role.person))
           expect(Role.where(person:, type: role.type).last.fee_kind).to eq youth_kind
         end
+      end
+
+      it "raises in archived group" do
+        role.group.update_columns(archived_at: 1.day.ago)
+
+        expect do
+          post :create, params: {role_id: role.id, role_fee_kind_change: model_params}
+        end.to raise_error(CanCan::AccessDenied)
+      end
+
+      it "raises if not enabled" do
+        allow(Settings.membership_fees.change_without_write_permission)
+          .to receive(:enabled).and_return(false)
+
+        expect do
+          post :create, params: {role_id: role.id, role_fee_kind_change: model_params}
+        end.to raise_error(CanCan::AccessDenied)
       end
 
       context "in another Landesverband" do

@@ -52,8 +52,14 @@ describe "people/_roles.html.haml" do
         group: groups(:landesvorstand_bw)).person
     end
 
-    it "renders beitragsart link" do
+    it "renders beitragsart link if enabled" do
+      allow(Settings.membership_fees.change_without_write_permission)
+        .to receive(:enabled).and_return(true)
       expect(dom).to have_link "Beitragsart ändern", href: new_role_fee_kind_change_path(role)
+    end
+
+    it "renders beitragsart icon without link if not enabled" do
+      expect(dom).not_to have_link "Beitragsart ändern"
     end
   end
 

@@ -29,8 +29,12 @@ class Role::FeeKindChangesController < ApplicationController
   private
 
   def authorize_fee_kind_change!
-    may_assign_restricted = can?(:assign_restricted_fee_kinds, role)
-    authorize!(may_assign_restricted ? :assign_restricted_fee_kinds : :update, role)
+    if can?(:change_fee_kind, role)
+      # The form shows details of the person and leads back to the profile
+      authorize!(:show, role.person)
+    else
+      authorize!(:update, role)
+    end
   end
 
   def save_and_redirect

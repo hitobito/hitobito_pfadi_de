@@ -32,6 +32,10 @@ module PfadiDe::RoleAbility
       permission(:assign_restricted_fee_kinds)
         .may(:assign_restricted_fee_kinds)
         .in_same_layer_or_below
+      # Without write permission on the role
+      permission(:assign_restricted_fee_kinds)
+        .may(:change_fee_kind)
+        .in_same_layer_or_below_if_active_and_enabled
 
       general(:create).require_relevant_create_permissions
     end
@@ -44,6 +48,11 @@ module PfadiDe::RoleAbility
   def not_membership_role_or_created_recently
     not_membership_role ||
       subject.created_at >= Settings.role.change_membership_max_days.days.ago.beginning_of_day
+  end
+
+  def in_same_layer_or_below_if_active_and_enabled
+    FeatureGate.enabled?("membership_fees.change_without_write_permission") &&
+      in_same_layer_or_below_if_active
   end
 
   def require_relevant_create_permissions

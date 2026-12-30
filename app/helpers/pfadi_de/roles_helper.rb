@@ -14,9 +14,8 @@ module PfadiDe
       link_to(role.fee_kind.to_s, group_fee_kind_path(role.group.layer_group_id, role.fee_kind))
     end
 
-    # Assigning restricted fee kinds does not require write permission on the role.
     def can_change_fee_kind?(role)
-      can?(:update, role) || can?(:assign_restricted_fee_kinds, role)
+      can?(:update, role) || (can?(:change_fee_kind, role) && can?(:show, role.person))
     end
 
     def link_action_change_fee_kind(role)
