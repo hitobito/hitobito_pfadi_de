@@ -43,4 +43,33 @@ describe "person/history/_roles_table.html.haml" do
       expect(dom).to have_link "Beitragsart ändern", href: new_role_fee_kind_change_path(role)
     end
   end
+
+  context "as Landesschatzmeister with assign_restricted_fee_kinds but without write permission" do
+    let(:current_user) do
+      Fabricate(Group::Landesvorstand::Landesschatzmeister.sti_name,
+        group: groups(:landesvorstand_bw)).person
+    end
+
+    it "renders beitragsart link if enabled" do
+      allow(Settings.membership_fees.change_without_write_permission)
+        .to receive(:enabled).and_return(true)
+      expect(dom).to have_link "Beitragsart ändern", href: new_role_fee_kind_change_path(role)
+    end
+
+    it "renders beitragsart icon without link if not enabled" do
+      expect(dom).not_to have_link "Beitragsart ändern"
+    end
+  end
+
+  context "as Landesvorsitz with read permission only" do
+    let(:current_user) do
+      Fabricate(Group::Landesvorstand::Landesvorsitz.sti_name,
+        group: groups(:landesvorstand_bw)).person
+    end
+
+    it "renders beitragsart icon without link" do
+      expect(dom).to have_css ".fa-money-bill-1-wave", style: "opacity: 0.5"
+      expect(dom).not_to have_link "Beitragsart ändern"
+    end
+  end
 end
