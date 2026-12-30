@@ -50,6 +50,22 @@ describe Role::FeeKindChangesController do
         expect(dom).to have_field "Ab"
       end
     end
+
+    context "with assign_restricted_fee_kinds but without write permission" do
+      render_views
+
+      before do
+        youth_kind.root.update_columns(restricted: true)
+        sign_in(Fabricate(Group::Landesvorstand::Landesschatzmeister.sti_name,
+          group: groups(:landesvorstand_bw)).person)
+      end
+
+      it "renders form with restricted fee kinds" do
+        get :new, params: {role_id: role.id}
+        expect(response).to be_successful
+        expect(dom).to have_select "Beitragsart", options: ["BaWü Kind", "BaWü Jugend"]
+      end
+    end
   end
 
   describe "POST#create" do
@@ -95,9 +111,10 @@ describe Role::FeeKindChangesController do
       let(:schatzmeister) do
         Fabricate(Group::Landesvorstand::Landesschatzmeister.sti_name, group: landesvorstand).person
       end
+      let(:restricted) { true }
 
       before do
-        youth_kind.root.update_columns(restricted: true)
+        youth_kind.root.update_columns(restricted:)
         sign_in(schatzmeister)
       end
 
@@ -108,6 +125,17 @@ describe Role::FeeKindChangesController do
 
         expect(response).to redirect_to(group_person_path(role.group, role.person))
         expect(Role.where(person:, type: role.type).last.fee_kind).to eq youth_kind
+      end
+
+      context "with unrestricted fee kind" do
+        let(:restricted) { false }
+
+        it "changes to unrestricted fee kind below own layer" do
+          post :create, params: {role_id: role.id, role_fee_kind_change: model_params}
+
+          expect(response).to redirect_to(group_person_path(role.group, role.person))
+          expect(Role.where(person:, type: role.type).last.fee_kind).to eq youth_kind
+        end
       end
 
       context "in another Landesverband" do
