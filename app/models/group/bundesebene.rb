@@ -39,12 +39,13 @@ class Group::Bundesebene < ::Group
 
   class MVAdmin < ::Role
     self.permissions = [:layer_and_below_full, :admin, :layer_and_below_finance, :impersonation,
-      :assign_restricted_fee_kinds, :delete_efz]
+      :assign_restricted_fee_kinds, :delete_efz, :read_efz_history]
     self.two_factor_authentication_enforced = true
   end
 
   class ErfassungFuehrungszeugnis < ::Role
-    self.permissions = [:layer_and_below_read_details, :layer_and_below_efz]
+    self.permissions = [:layer_and_below_read_details, :layer_and_below_efz,
+      :read_efz_history]
     self.two_factor_authentication_enforced = true
     self.sgbviii_required = true
   end

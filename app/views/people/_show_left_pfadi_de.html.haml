@@ -3,11 +3,9 @@
 -#  or later. See the COPYING file at the top-level directory or at
 -#  https://github.com/hitobito/hitobito_pfadi_de.
 
-- einsichtnahme = EfzEinsichtnahme.new(person: entry)
-
 - if can_create_efz_einsichtnahme?
   = content_for(:toolbar) do
     = action_button(t('people.efz_einsichtnahme_add'), new_group_person_efz_einsichtnahme_path(@group, entry), :plus)
 
-- if entry.latest_efz_issued_on && can_read_efz_einsichtnahme?
+- if entry.latest_efz_issued_on && can?(:show_efz_dates, entry)
   = render_attrs(entry, :latest_efz_issued_on, :latest_efz_einsicht_on)

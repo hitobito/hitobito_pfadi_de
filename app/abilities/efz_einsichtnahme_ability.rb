@@ -10,17 +10,13 @@ class EfzEinsichtnahmeAbility < AbilityDsl::Base
   include AbilityDsl::Constraints::Person
 
   on(EfzEinsichtnahme) do
-    permission(:group_read).may(:read).in_same_group
-    permission(:group_and_below_read).may(:read).in_same_group_or_below
-    permission(:layer_read).may(:read).may(:read).in_same_layer
-    permission(:layer_and_below_read).may(:read).in_same_layer_or_below
-    permission(:layer_and_below_full).may(:read).in_same_layer_or_below
-
+    permission(:read_efz_history).may(:read).in_same_layer_or_below
     permission(:layer_and_below_efz).may(:create).in_same_layer_or_below
     permission(:delete_efz).may(:destroy).all
 
-    for_self_or_manageds do
-      permission(:any).may(:read).herself
+    permission(:any).may(:read).herself
+    if Settings.efz.managers_have_access
+      for_self_or_manageds { permission(:any).may(:read).herself }
     end
   end
 

@@ -1580,6 +1580,8 @@ de:
             description:
               layer_and_below_efz: "Zeugnisse nach SGB VIII erfassen auf dieser Ebene und allen untergeordneten Ebenen."
               delete_efz: "Darf eFZ Einsichtnahmen löschen (Top-Level Admins)."
+              read_latest_efz: "Ausstellungs- und Einsichtsdatum des aktuellen eFZ lesen auf dieser Ebene und allen untergeordneten Ebenen."
+              read_efz_history: "Alle eFZ Einsichtnahmen mit einsehender Person lesen auf dieser Ebene und allen untergeordneten Ebenen."
               assign_restricted_fee_kinds: "Darf alle Beitragsarten zuweisen."
       event/participation:
         participant_id: Teilnehmer*in

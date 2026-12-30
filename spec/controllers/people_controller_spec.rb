@@ -81,6 +81,39 @@ describe PeopleController do
         expect { latest_efz_einsicht_on }.to raise_error(Capybara::ElementNotFound)
       end
 
+      it "shows only the dates with general read permissions" do
+        Fabricate(:efz_einsichtnahme, einsichtnehmer: Fabricate(:person, last_name: "Prüfer"),
+          person: people(:member), issued_on: "20.05.2026", einsicht_on: "29.05.2026")
+
+        get :show, params: {group_id: groups(:pfadfinder).id, id: people(:member).id}
+
+        expect(latest_efz_issued_on).to have_text "20.05.2026"
+        expect(latest_efz_einsicht_on).to have_text "29.05.2026"
+        expect(dom).not_to have_text "Prüfer"
+      end
+
+      it "shows nothing without permission if restricted", :restricted_efz do
+        Fabricate(:efz_einsichtnahme, einsichtnehmer: people(:admin), person: people(:member),
+          issued_on: "20.05.2026", einsicht_on: "29.05.2026")
+
+        get :show, params: {group_id: groups(:pfadfinder).id, id: people(:member).id}
+
+        expect(dom).not_to have_text "eFZ Ausstellungsdatum"
+      end
+
+      it "shows only the dates with read_latest_efz if restricted", :restricted_efz do
+        allow(Group::Stamm::Stammesmitgliederverwaltung).to receive(:permissions)
+          .and_return([:layer_full, :read_latest_efz])
+        Fabricate(:efz_einsichtnahme, einsichtnehmer: Fabricate(:person, last_name: "Prüfer"),
+          person: people(:member), issued_on: "20.05.2026", einsicht_on: "29.05.2026")
+
+        get :show, params: {group_id: groups(:pfadfinder).id, id: people(:member).id}
+
+        expect(latest_efz_issued_on).to have_text "20.05.2026"
+        expect(latest_efz_einsicht_on).to have_text "29.05.2026"
+        expect(dom).not_to have_text "Prüfer"
+      end
+
       it "shows last_efz_issued_on as well as last einsichtnehmer" do
         Fabricate(:efz_einsichtnahme, einsichtnehmer:, person: leader, issued_on: "20.05.2026",
           einsicht_on: "29.05.2026")

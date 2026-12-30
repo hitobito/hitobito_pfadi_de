@@ -41,6 +41,8 @@ describe PersonDecorator, :draper_with_helpers do
   end
 
   describe "#latest_efz_einsicht_on" do
+    before { allow(person.h).to receive(:can?).and_return(true) }
+
     it "returns nil when no efz_einsichtnahmen exist" do
       expect(person.latest_efz_einsicht_on).to be_nil
     end

@@ -33,20 +33,32 @@ describe EfzEinsichtnahmeAbility do
       expect(Ability.new(Fabricate(:person))).not_to be_able_to(:show, efz)
     end
 
-    it "cannot read without group read" do
-      expect(ability_for("Mitglied", :pfadfinder)).not_to be_able_to(:show, efz)
+    it "cannot be shown with group read" do
+      expect(ability_for("Leitung", :pfadfinder)).not_to be_able_to(:show, efz)
     end
 
-    it "group read can show efz" do
-      expect(ability_for("Leitung", :pfadfinder)).to be_able_to(:show, efz)
+    it "cannot be shown with layer_and_below_full" do
+      expect(ability_for("Landesmitgliederverwaltung", :baden_wuerttemberg))
+        .not_to be_able_to(:show, efz)
     end
 
-    it "group read from other group annot can show efz" do
-      expect(ability_for("Leitung", :mondphoenixe)).not_to be_able_to(:show, efz)
+    it "cannot be shown with read_latest_efz" do
+      allow(Group::Stamm::Stammesfuehrung).to receive(:permissions).and_return([:read_latest_efz])
+
+      expect(ability_for("Stammesfuehrung", :adler)).not_to be_able_to(:show, efz)
     end
 
-    it "layer_and_below_full can show efz" do
-      expect(ability_for("Landesmitgliederverwaltung", :baden_wuerttemberg)).to be_able_to(:show, efz)
+    it "may be shown with read_efz_history in same layer" do
+      expect(ability_for("ErfassungFuehrungszeugnis", :adler)).to be_able_to(:show, efz)
+    end
+
+    it "may be shown with read_efz_history in layer above" do
+      expect(ability_for("ErfassungFuehrungszeugnis", :baden_wuerttemberg))
+        .to be_able_to(:show, efz)
+    end
+
+    it "cannot be shown with read_efz_history in other layer" do
+      expect(ability_for("ErfassungFuehrungszeugnis", :silberreiher)).not_to be_able_to(:show, efz)
     end
   end
 

@@ -40,7 +40,8 @@ class Group::Landesverband < ::Group
   end
 
   class ErfassungFuehrungszeugnis < ::Role
-    self.permissions = [:layer_and_below_read_details, :layer_and_below_efz]
+    self.permissions = [:layer_and_below_read_details, :layer_and_below_efz,
+      :read_efz_history]
     self.two_factor_authentication_enforced = true
     self.sgbviii_required = true
   end
