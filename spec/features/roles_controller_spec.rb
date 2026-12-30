@@ -37,6 +37,7 @@ describe RolesController, js: true do
   end
 
   describe "create" do
+    let(:user) { people(:stammesverwaltung) }
     let(:person) { Fabricate(:person, first_name: "test", last_name: "person", nickname: "") }
     let!(:existing_role) {
       Fabricate(Group::Stamm::Stammesbeauftragt.name, person:,
@@ -44,7 +45,7 @@ describe RolesController, js: true do
     }
 
     before do
-      sign_in(people(:stammesverwaltung))
+      sign_in(user)
       visit new_group_role_path(group_id: group, "role[person_id]": person.id)
     end
 
@@ -96,6 +97,25 @@ describe RolesController, js: true do
       choose_role("Fördermitgliedschaft")
       expect(page).not_to have_content "BaWü Kind"
       expect(page).to have_content "Förderbeitragsart"
+    end
+
+    context "with a restricted fee kind as only option" do
+      let(:user) { people(:admin) }
+      let!(:foerder_fee_kind) {
+        Fabricate(:fee_kind, layer: groups(:root), name: "Förderbeitragsart", restricted: true,
+          role_type: "Group::Mitglieder::Foerdermitgliedschaft")
+      }
+
+      it "creates role with the restricted fee kind" do
+        choose_role("Fördermitgliedschaft")
+        expect(page).to have_select "Beitragsart", disabled: false, options: ["Förderbeitragsart"]
+        expect do
+          first(:button, "Speichern").click
+          expect(page).to have_content "Rolle Fördermitgliedschaft für"
+          expect(page).to have_content "erfolgreich erstellt"
+        end.to change { person.roles.count }.by(1)
+        expect(person.roles.last.fee_kind_id).to eq(foerder_fee_kind.id)
+      end
     end
   end
 
