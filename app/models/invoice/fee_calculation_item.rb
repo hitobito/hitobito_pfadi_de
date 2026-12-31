@@ -26,7 +26,7 @@ class Invoice::FeeCalculationItem < Invoice::PeriodItem
   end
 
   def count
-    self[:count] ||= scope.count("DISTINCT(people.id, ancestor.id)")
+    self[:count] ||= countable_scope.count("DISTINCT(people.id, ancestor.id)")
   end
 
   def period_duration
@@ -37,6 +37,14 @@ class Invoice::FeeCalculationItem < Invoice::PeriodItem
 
   def subject_type
     Person
+  end
+
+  # The preview counts the people of all recipients at once. Only roles with a fee kind can lead to
+  # a fee rate, so skipping all others does not change the result, but saves most of the time.
+  def countable_scope
+    return scope if invoice.recipient
+
+    scope.where(roles: {type: Role.types_with_fee_kind.map(&:name)})
   end
 
   def base_scope
